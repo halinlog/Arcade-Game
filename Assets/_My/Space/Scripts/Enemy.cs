@@ -5,7 +5,7 @@ public class Enemy : MonoBehaviour
 {
     Rigidbody2D rigidbody2D;
     const float moveSpeed = 12;
-    float moveTimer = 1;
+  
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -16,19 +16,14 @@ public class Enemy : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        moveTimer -= Time.deltaTime;
-        if (moveTimer > 0)
-            return;
-
-        EnemyMove(Vector2.down);
+        
     }
 
-    private void EnemyMove(Vector2 direction)
+    public void EnemyMove(Vector2 direction, float distance)
     {
-        moveTimer = 2;
         rigidbody2D.linearVelocity = moveSpeed * direction;
 
-        StartCoroutine(WaitToStopMove(0.1f));
+        StartCoroutine(WaitToStopMove(distance));
     }
 
     IEnumerator WaitToStopMove(float wait)

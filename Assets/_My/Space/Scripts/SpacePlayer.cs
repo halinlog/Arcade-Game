@@ -12,6 +12,11 @@ public class SpacePlayer : MonoBehaviour
 
     Animator animator;
 
+    [SerializeField] GameObject laser;
+    float fireDelay = 0.3f;
+    float fireTimer;
+    bool triggerPull = false;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -23,7 +28,17 @@ public class SpacePlayer : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        
+        if(fireTimer > 0)
+        {
+            fireTimer -= Time.deltaTime;
+            return;
+        }
+
+        if (triggerPull)
+        {
+            triggerPull = false;
+            Shoot();
+        }
     }
 
     private void FixedUpdate()
@@ -68,5 +83,17 @@ public class SpacePlayer : MonoBehaviour
             animator.SetBool("Left", false);
             animator.SetBool("Right", false);
         }
+    }
+
+    public void OnShoot()
+    {
+        triggerPull = true;
+    }
+
+    private void Shoot()
+    {
+        fireTimer = fireDelay;
+
+        GameObject laserObj = Instantiate(laser);
     }
 }
