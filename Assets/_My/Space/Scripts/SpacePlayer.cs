@@ -12,17 +12,20 @@ public class SpacePlayer : MonoBehaviour
 
     Animator animator;
 
-    [SerializeField] GameObject laser;
     float fireDelay = 0.3f;
     float fireTimer;
     bool triggerPull = false;
+
+    GameManager gameManager;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         rigidbody2D = GetComponent<Rigidbody2D>();
-        transform.position = spawnPosition.transform.position;
         animator = GetComponent<Animator>();
+        gameManager = GameManager.instance;
+
+        Respawn();
     }
 
     // Update is called once per frame
@@ -94,6 +97,31 @@ public class SpacePlayer : MonoBehaviour
     {
         fireTimer = fireDelay;
 
-        GameObject laserObj = Instantiate(laser);
+        GameObject laserObj = gameManager.poolManager.RequestLaserObject(PoolManager.ObjectType.PlayerLaser);
+        laserObj.transform.SetPositionAndRotation(transform.position, Quaternion.identity);
+    }
+
+    public void Respawn()
+    {
+        rigidbody2D.linearVelocity = Vector2.zero;
+
+        transform.position = spawnPosition.transform.position;
+    }
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (collision.gameObject.CompareTag("EnemyLaser"))
+        {
+            StartDestroyEffect();
+            gameObject.SetActive(false);
+            gameManager.PlayerDestruction();
+        }
+    }
+
+    private void StartDestroyEffect()
+    {
+        GameObject destroyEffect = gameManager.poolManager.RequestLaserObject(PoolManager.ObjectType.DestroyEffect);
+
+        destroyEffect.transform.SetPositionAndRotation(transform.position, Quaternion.identity);
     }
 }

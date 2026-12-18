@@ -21,7 +21,12 @@ public class EnemyManager : MonoBehaviour
     float rightMostPosition;
     float bottomMostPosition;
 
+    float shootTimer;
+    float shootDelay = 2.5f;
+
     MoveState moveState;
+
+    float bottomLimit = -7;
 
     private enum MoveState
     {
@@ -36,14 +41,26 @@ public class EnemyManager : MonoBehaviour
     {
         SpawnFleet();
         moveState = MoveState.None;
+
+        shootTimer = shootDelay;
     }
 
     // Update is called once per frame
     void Update()
     {
+        UpdateParameters();
+
+        if (CheckEnemyVictory())
+        {
+            Debug.Log("Game Over");
+            return;
+        }
+
+        UpdateFleetShooting();
+
         if (IsEnemyMoveTime())
             return;
-        UpdateParameters();
+
         UpdateFleetMovement();
     }
 
@@ -244,5 +261,59 @@ public class EnemyManager : MonoBehaviour
         float val = 0.02f;
 
         return Random.Range(vStep - val, vStep + val);
+    }
+
+    private void UpdateFleetShooting()
+    {
+        shootTimer -= Time.deltaTime;
+        if(shootTimer > 0)
+        {
+            return;
+        }
+        shootTimer = shootDelay;
+
+        GameObject[] frontEnemys = new GameObject[fleetList.Count];
+        int numEnemys = 0;
+        for (int i = 0; i < fleetList.Count; i++)
+        {
+            List<GameObject> column = fleetList[i];
+
+            for (int j = column.Count - 1; j >= 0; j--)
+            {
+                GameObject enemy = column[j];
+                if (enemy.activeInHierarchy)
+                {
+                    frontEnemys[numEnemys] = enemy;
+                    numEnemys++;
+                    break;
+                }
+            }
+        }
+
+        const int maxShoots = 3;
+        int shootFired = 0;
+
+        for(int i=0;i<numEnemys; i++)
+        {
+            int randomIntger = Random.Range(0, numEnemys);
+            GameObject enemy = frontEnemys[randomIntger];
+            if(enemy != null)
+            {
+                enemy.GetComponent<Enemy>().RequestShoot();
+
+                frontEnemys[randomIntger] = null;
+                shootFired++;
+
+                if(shootFired >= maxShoots)
+                {
+                    break;
+                }
+            }
+        }
+    }
+
+    private bool CheckEnemyVictory()
+    {
+        return bottomMostPosition <= bottomLimit;
     }
 }
